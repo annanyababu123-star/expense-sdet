@@ -10,10 +10,23 @@ import os
 import random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-FONT_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
-FONT_BOLD_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
-OUT_DIR = os.path.join(os.path.dirname(__file__), "..", "assets", "sample_bills")
+_FONT_CANDIDATES = [
+    ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+     "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"),
+    (r"C:\Windows\Fonts\consola.ttf", r"C:\Windows\Fonts\consolab.ttf"),
+    (r"C:\Windows\Fonts\cour.ttf", r"C:\Windows\Fonts\courbd.ttf"),
+    ("/System/Library/Fonts/Supplemental/Courier New.ttf",
+     "/System/Library/Fonts/Supplemental/Courier New Bold.ttf"),
+]
 
+FONT_PATH = None
+FONT_BOLD_PATH = None
+for regular, bold in _FONT_CANDIDATES:
+    if os.path.exists(regular):
+        FONT_PATH, FONT_BOLD_PATH = regular, bold
+        break
+
+OUT_DIR = os.path.join(os.path.dirname(__file__), "..", "assets", "sample_bills")
 
 def render_receipt(lines, filename, width=420, noisy=False, low_contrast=False, skew=False):
     """lines: list of (text, is_bold) tuples, rendered top to bottom."""
@@ -22,9 +35,13 @@ def render_receipt(lines, filename, width=420, noisy=False, low_contrast=False, 
     img = Image.new("RGB", (width, height), "white")
     draw = ImageDraw.Draw(img)
 
-    font_regular = ImageFont.truetype(FONT_PATH, 16)
-    font_bold = ImageFont.truetype(FONT_BOLD_PATH, 16)
-
+    if FONT_PATH:
+        font_regular = ImageFont.truetype(FONT_PATH, 16)
+        font_bold = ImageFont.truetype(FONT_BOLD_PATH, 16)
+    else:
+        font_regular = ImageFont.load_default()
+        font_bold = ImageFont.load_default()
+        
     y = 30
     for text, is_bold in lines:
         font = font_bold if is_bold else font_regular
