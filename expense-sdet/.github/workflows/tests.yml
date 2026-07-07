@@ -1,0 +1,30 @@
+name: Tests
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Tesseract OCR (system dependency, not pip-installable)
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt "bcrypt==4.0.1"
+
+      - name: Run test suite
+        run: pytest tests/ -v
+
+      - name: Scan dependencies for known vulnerabilities
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt || true
+        # `|| true` so a new advisory doesn't fail the whole build silently
+        # unnoticed - this still prints findings in the CI log for review,
+        # without blocking merges on it by default.

@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+sqlalchemy>=2.0
+pyjwt
+pydantic
+pytest
+httpx
+passlib[bcrypt]
+bcrypt==4.0.1
+python-multipart
+streamlit
+pytesseract
+pillow
